@@ -1,0 +1,64 @@
+<resources>
+    <string name="guest_filters">Filters</string>
+    <string name="guest_plan">Plan your stay</string>
+    <string name="guest_dates">Choose dates</string>
+    <string name="guest_choose_dates">Check-in and check-out</string>
+    <string name="guest_date_limit">Choose 1 to 14 nights.</string>
+    <string name="guest_pick_end">Choose a check-out date</string>
+    <string name="guest_pick_start">Choose a check-in date</string>
+    <string name="guest_confirm_dates">Use dates</string>
+    <string name="guest_weekend">Next weekend</string>
+    <string name="guest_people">Guests</string>
+    <string name="guest_rooms">Rooms</string>
+    <string name="guest_less">Fewer %1$s</string>
+    <string name="guest_more">More %1$s</string>
+    <string name="guest_limit">Maximum total (VND)</string>
+    <string name="guest_no_limit">No limit</string>
+    <string name="guest_includes_fees">For the whole group, including taxes and fees.</string>
+    <string name="guest_pref">What matters most?</string>
+    <string name="guest_any_view">No preference</string>
+    <string name="guest_forest">Forest view</string>
+    <string name="guest_early">Bag drop by %1$s</string>
+    <string name="guest_preference_help">Only show stays that match this preference.</string>
+    <string name="guest_preference_explore">Preferences apply when browsing Explore.</string>
+    <string name="guest_show">Show stays</string>
+    <string name="guest_apply">Apply changes</string>
+    <string name="guest_reset">Reset</string>
+    <string name="guest_cancel">Cancel</string>
+    <plurals name="guest_party">
+        <item quantity="one">%1$d guest</item>
+        <item quantity="other">%1$d guests</item>
+    </plurals>
+    <plurals name="guest_nights">
+        <item quantity="one">%1$d night</item>
+        <item quantity="other">%1$d nights</item>
+    </plurals>
+    <plurals name="guest_room_count">
+        <item quantity="one">%1$d room</item>
+        <item quantity="other">%1$d rooms</item>
+    </plurals>
+    <string name="guest_cached">Saved rates may have changed. Reconnect to check availability and request a stay.</string>
+    <string name="guest_retry">Refresh</string>
+    <string name="guest_raise_budget">Raise budget to %1$s</string>
+    <string name="guest_try_dates">Try %1$s instead</string>
+    <string name="guest_unavailable">Unavailable for this trip</string>
+    <string name="guest_adjust">Try other dates or adjust the number of guests and rooms.</string>
+    <string name="guest_closed">Check-in has already started. Choose a later date.</string>
+    <string name="guest_check_in">Check in from %1$s</string>
+    <string name="guest_bags">Bag drop at %1$s · %2$dh wait</string>
+    <string name="guest_above_budget">%1$s over your budget. Adjust your filters to request this stay.</string>
+    <string name="guest_save_another">Save one more place to compare both stays.</string>
+    <string name="guest_compare">Compare stays</string>
+    <string name="guest_select_two">Choose two places. Pick a third to replace the first.</string>
+    <string name="guest_close">Close comparison</string>
+    <string name="guest_cheaper">%1$s saves you %2$s for this trip.</string>
+    <string name="guest_bag_comparison">Arriving at %1$s</string>
+    <string name="guest_room_access">Check-in from</string>
+    <string name="guest_room_view">Stay and view</string>
+    <string name="guest_privacy">Bathroom</string>
+    <string name="guest_updated">Policy updated by host</string>
+    <string name="guest_open">View %1$s</string>
+    <string name="guest_host_date">Host policy updated %1$s</string>
+    <string name="guest_other_hour">Other</string>
+    <string name="guest_request">Request to book</string>
+</resources>

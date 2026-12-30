@@ -1,0 +1,13 @@
+/gradlew text eol=lf
+/gradlew.bat text eol=crlf
+*.kt text eol=lf
+*.kts text eol=lf
+*.md text eol=lf
+*.gif binary
+*.webp binary
+*.ttf binary
+*.jar binary
+
+# Keep the archived coursework out of the active app's language statistics.
+legacy/** linguist-detectable=false
+docs/architecture.svg linguist-generated=true
