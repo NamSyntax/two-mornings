@@ -1,62 +1,47 @@
 plugins {
-    id("com.android.application")
-    id("com.google.gms.google-services")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
 }
 
 android {
-    namespace = "project.tttn.vuhoangnam_20h1120232_hotelbookingapp"
-    compileSdk = 34
+    namespace = "dev.namsyntax.twomornings"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
-        applicationId = "project.tttn.vuhoangnam_20h1120232_hotelbookingapp"
+        applicationId = "dev.namsyntax.twomornings"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
-
+        versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    sourceSets {
-        getByName("main") {
-            java {
-                srcDirs("src\\main\\java", "src\\main\\java\\customer")
-            }
-        }
-    }
-    buildFeatures{
-        viewBinding = true
-        dataBinding = true
-    }
+    buildFeatures { compose = true }
 }
 
 dependencies {
-    implementation(platform("com.google.firebase:firebase-bom:33.0.0"))
-    implementation("com.google.firebase:firebase-storage")
-    implementation("com.google.firebase:firebase-database")
-    implementation("com.google.firebase:firebase-analytics")
-    implementation("com.github.bumptech.glide:glide:4.16.0")
-    implementation(libs.appcompat)
-    implementation(libs.material)
-    implementation(libs.activity)
-    implementation(libs.constraintlayout)
+    constraints { implementation("androidx.compose.material:material-ripple:1.13.1") }
+    implementation(libs.activity.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.core.splashscreen)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.preview)
+    implementation(libs.lifecycle.runtime)
+    implementation(libs.lifecycle.viewmodel)
+    debugImplementation(libs.compose.tooling)
+
     testImplementation(libs.junit)
-    androidTestImplementation(libs.ext.junit)
-    androidTestImplementation(libs.espresso.core)
-    annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
-    implementation("com.squareup.picasso:picasso:2.71828")
-    implementation("com.google.android.material:material:1.12.0")
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.runner)
+    androidTestImplementation(libs.compose.ui.test)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

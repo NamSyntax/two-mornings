@@ -1,15 +1,16 @@
+# Android Studio and Gradle
+.gradle/
+.kotlin/
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+build/
 local.properties
+.externalNativeBuild/
+.cxx/
+captures/
+.DS_Store
+# Local backend configuration and signing
+google-services.json
+*.jks
+*.keystore
+keystore.properties
