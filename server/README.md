@@ -1,6 +1,8 @@
 # Two Mornings booking API
 
-Ktor and PostgreSQL provide a shared calendar and booking ledger for the Android app. The API uses the same [JSON contracts](../shared/src/main/kotlin/dev/namsyntax/twomornings/booking/Contracts.kt) and [pricing rules](../shared/src/main/kotlin/dev/namsyntax/twomornings/booking/Pricing.kt) as the app. PostgreSQL holds the current rates, availability, accepted offers and trip history.
+Two guests can request Pine Veranda’s last room for the same weekend. What happens if the host approves both requests at once? The [approval transaction](src/main/kotlin/dev/namsyntax/twomornings/server/Trips.kt) reserves both nights for one guest. The other request stays pending.
+
+Ktor serves the shared calendar and booking history from PostgreSQL. The API and Android app use the same [JSON contracts](../shared/src/main/kotlin/dev/namsyntax/twomornings/booking/Contracts.kt) and [pricing rules](../shared/src/main/kotlin/dev/namsyntax/twomornings/booking/Pricing.kt).
 
 Run the commands below at the repository root with `JAVA_HOME` set to JDK 17. The server is an independent Gradle build using the repository wrapper. It requires no Android SDK.
 
@@ -24,23 +26,23 @@ adb -s GUEST_SERIAL reverse tcp:8080 tcp:8080
 adb -s HOST_SERIAL reverse tcp:8080 tcp:8080
 ```
 
-Choose **Account → Local API** in the debug app on both devices. These four bearer values work only with explicit demo authentication.
+Expect `{"status":"ok"}` from `/health` and the property IDs `pine` and `market` from `/v1/me`. In the [Android debug app](../README.md#run-locally), select **Account → Local API** on both devices. The profiles below work only with demo authentication.
 
-| Bearer value | Account | Properties managed |
+| Bearer value | Profile in the app | Properties managed |
 | --- | --- | --- |
-| `demo-guest` | Guest | None |
-| `demo-guest-2` | Second guest | None |
-| `demo-host` | First host | Pine Veranda (`pine`), Market House (`market`) |
-| `demo-host-2` | Second host | Fern Cottage (`garden`) |
+| `demo-guest` | Traveler | None |
+| `demo-guest-2` | Second traveler | None |
+| `demo-host` | Pine & Market host | Pine Veranda (`pine`), Market House (`market`) |
+| `demo-host-2` | Fern Cottage host | Fern Cottage (`garden`) |
 
-1. Request Pine Veranda for a future Friday and Saturday as the first guest. Expect a pending trip for VND 1,680,000.
-2. Check the host inbox. Compare the trip ID and total, then approve the request.
+1. As **Traveler**, request Pine Veranda for a future Friday and Saturday. Expect a pending trip for VND 1,680,000.
+2. As **Pine & Market host**, open **Host → Inbox**. Compare the trip ID and total, then approve the request.
 3. Refresh the guest's trips. Both screens should show the same confirmed trip. The two nights at Pine Veranda should be unavailable.
 4. Cancel before the check-in date. Refresh availability to see one room available again on both nights.
 
 To test competing requests, let both guests request the same two nights before the host approves either one. Only the first approval succeeds. A failed approval leaves the other request pending for rejection, withdrawal or expiry.
 
-Remove forwarding with `adb -s SERIAL reverse --remove tcp:8080` when finished.
+Run `adb -s SERIAL reverse --remove tcp:8080` for each device, replacing `SERIAL` with its ID. Press Ctrl+C in the server terminal to stop Ktor and discard the demo database.
 
 ## Run automated tests
 
@@ -94,7 +96,7 @@ Send JSON using `Content-Type: application/json`. The request body limit is 16 K
 | `POST /v1/trips/{id}/withdraw` or `/cancel` | Trip guest | Empty body → `Trip` |
 | `POST /v1/trips/{id}/review` | Trip guest | `ReviewInput` → completed `Trip` with review |
 
-Success returns HTTP 200. Errors include a JSON `message`. Invalid fields return 400, missing or invalid identity 401, forbidden operations 403, missing records 404 and state or availability conflicts 409. A changed price or arrival policy requires a fresh quote and guest consent.
+Success returns HTTP 200. Errors include a JSON `message`. Invalid fields return 400, missing or invalid identity 401, forbidden operations 403, missing records 404 and state or availability conflicts 409. A changed price or arrival policy requires a fresh quote and guest consent. A request body over 16 KiB returns 413. If `/health` returns 503, check the database connection.
 
 ### Booking rules
 

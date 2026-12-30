@@ -1,22 +1,22 @@
 <h1 align="center"><img src="docs/two-mornings.svg" width="100%" alt="Two Mornings — Wake up somewhere new."></h1>
 
 <p align="center">
-  <a href="#try-the-demo">Try the demo</a> &nbsp; · &nbsp;
+  <a href="https://github.com/NamSyntax/two-mornings/releases/tag/v1.0.0"><strong>Get the APK</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/NamSyntax/two-mornings/releases/download/v1.0.0/two-mornings-walkthrough.mp4">Watch the walkthrough</a> &nbsp; · &nbsp;
   <a href="#run-locally">Run locally</a> &nbsp; · &nbsp;
   <a href="#architecture">Architecture</a> &nbsp; · &nbsp;
-  <a href="docs/ROADMAP.md">Roadmap</a> &nbsp; · &nbsp;
   <a href="#project-history">Project history</a>
 </p>
 
-**Your bus arrives in Da Lat at 6 AM. Check-in is at 2 PM. Where do you leave your bags?**
+**You reach Da Lat at 6 AM. Would you pay 200,000 ₫ more to drop off your bags two hours earlier?**
 
-Two Mornings is a native Android app for finding hotels and homestays in Vietnam. Compare when you can drop off your bags, when you can get into your room and how much the whole weekend will cost.
+Two Mornings lets you compare weekend stays, request a room and switch to the host’s account to approve it, all on one Android phone.
 
 <p align="center">
   <img src="docs/screenshots/explore.webp" width="31%" alt="Explore stays in Da Lat by name, neighborhood or property type">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/arrival.webp">
-    <img src="docs/screenshots/demo.gif" width="31%" alt="Changing arrival time, saving Market House and checking its price in dark mode">
+    <img src="docs/screenshots/demo.gif" width="31%" alt="Saving a stay, reviewing the price, sending a request and seeing the pending receipt">
   </picture>
   <img src="docs/screenshots/price.webp" width="31%" alt="Fern Cottage price breakdown for two nights, including the cleaning fee">
 </p>
@@ -26,67 +26,118 @@ Two Mornings is a native Android app for finding hotels and homestays in Vietnam
   <a href="docs/screenshots/arrival.webp">View the still frame</a></sub>
 </p>
 
-## Try the demo
+## A weekend in Da Lat
 
-Pine Veranda can take your bags right away. Market House opens storage at 8 AM and costs VND 200,000 less for the weekend. **What are two extra hours of exploring worth to you?**
+Install the [debug APK](https://github.com/NamSyntax/two-mornings/releases/tag/v1.0.0) on Android 8.0 or later. The release includes a SHA-256 checksum and a captioned video. **Practice** works offline with three fictional properties. It needs no sign-up or API keys and makes no real bookings or payments.
 
-1. Search for `Da Lat` or `Đà Lạt` and filter by property type.
-2. Tap a heart to save a stay. The heart in the header opens your shortlist.
-3. Open a stay and change the arrival time under **Your first morning**. Compare bag drop with room check-in.
-4. Open **Price details** to see both nights, the cleaning fee and the total for two guests.
+Keep the default dates, Friday to Sunday, for two guests in one room. Save **Pine Veranda** and **Market House**, tap the heart in the header and choose **Compare stays**.
 
-**Phase 1 runs offline.** Explore three fictional stays with sample rates for two guests and two nights. No sign-in, API key or Firebase setup is required. Android can restore your shortlist with the current task. Starting a new task starts a new session. Date selection, live inventory, reservations and payments are planned work.
+| On arrival | Pine Veranda | Market House |
+| --- | --- | --- |
+| Earliest bag drop | **6 AM** | **8 AM** |
+| Check-in | 2 PM | 1 PM |
+| Getting there | A 150 m uphill walk | Taxi to the lobby, then a lift |
+| Two nights including tax and fees | **1,680,000 ₫** | **1,480,000 ₫** |
+
+Pine Veranda takes your bags right away, if you’re willing to carry them up the hill. Open **Price details** to see the nightly rates and the 80,000 ₫ cleaning fee.
+
+### Try both sides of a booking
+
+1. At Pine Veranda, tap **Request to book** and choose **Traveler**. Accept the terms, tap **Send request** and note the request ID.
+2. Under **Account**, switch to **Pine & Market host**. In **Host → Inbox**, find that ID and approve the request. Check both dates in **Calendar**.
+3. Switch back to **Traveler**. In **Trips**, find the same ID and cancel the booking before midnight at the start of check-in day.
+
+A pending request holds the price for up to 24 hours. **Only approval reserves the room.**
+
+| Pine Veranda | Friday rooms left | Saturday rooms left |
+| --- | ---: | ---: |
+| Request pending | 1 | 1 |
+| Host approves | 0 | 0 |
+| Traveler cancels | 1 | 1 |
+
+To try a review, open the completed Market House stay in **Trips**. Did the hotel take your bags when it said it would?
+
+[Three-minute presentation guide](docs/WALKTHROUGH.md) · [Two-device rehearsal](docs/TWO_DEVICES.md) · [Product roadmap and review rubric](docs/ROADMAP.md)
 
 ## Run locally
 
-Use a JDK 17 installation, Android SDK Platform 37.2 and Android SDK Build Tools 36.0.0. The app runs on Android 8.0 (API 26) or later. The first build needs internet access to download the Gradle distribution and dependencies.
+Use **JDK 17**, Android SDK Platform **37.2** and Build Tools **36.0.0**. Set `JAVA_HOME` and `ANDROID_HOME`, add Android platform tools to your path and connect a phone or start an emulator. The first build downloads Gradle and its dependencies.
 
 ```sh
 git clone https://github.com/NamSyntax/two-mornings.git
 cd two-mornings
+./gradlew assembleDebug installDebug
 ```
 
-Open the repository root in Android Studio, select the **app** run configuration and choose a device. For a terminal build, set `JAVA_HOME` and `ANDROID_HOME` and run the following commands. On Windows, use `gradlew.bat` in place of `./gradlew`.
+Open **Two Mornings** on the device. The APK is in `app/build/outputs/apk/debug/app-debug.apk`. On Windows use `gradlew.bat` in place of `./gradlew`. In Android Studio, open the repository root and run **app**.
+
+### Share a calendar with another device
+
+Practice bookings stay on the device. To try a new booking across two devices, install the debug APK on both. From the repository root, start Ktor and a temporary PostgreSQL 18 container with Bash, OpenSSL and Podman. For Docker, prefix the command with `CONTAINER_ENGINE=docker`.
 
 ```sh
-./gradlew assembleDebug
-./gradlew installDebug
+./server/run-demo.sh
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Installation requires a running emulator or connected Android device.
-
-### Verification
+In another terminal, check for `{"status":"ok"}`. Replace `GUEST_SERIAL` and `HOST_SERIAL` with the IDs from `adb devices` to [forward port 8080](server/README.md#run-a-two-device-demo).
 
 ```sh
-./gradlew testDebugUnitTest lintDebug
-./gradlew connectedDebugAndroidTest
+curl -fsS http://127.0.0.1:8080/health
+adb devices
+adb -s GUEST_SERIAL reverse tcp:8080 tcp:8080
+adb -s HOST_SERIAL reverse tcp:8080 tcp:8080
 ```
 
-The first command runs the [local tests](app/src/test/kotlin/dev/namsyntax/twomornings) and Android Lint. The second runs the [Compose UI tests](app/src/androidTest/kotlin/dev/namsyntax/twomornings/GuestJourneyTest.kt) on a device. Reports are written under `app/build/reports/`.
+Choose **Account → Local API** on both devices. Use **Traveler** on one and **Pine & Market host** on the other. Watch the traveler’s receipt change to **Confirmed** when the host approves the matching ID. Press Ctrl+C in the server terminal to discard the demo database.
 
-The [Android workflow](.github/workflows/android.yml) builds the debug APK, runs local checks and exercises the guest journey on an Android 16 emulator. Open a [successful run](https://github.com/NamSyntax/two-mornings/actions/workflows/android.yml) to download the `two-mornings-debug` APK and `android-reports` artifacts. GitHub retains them for seven days.
+| Mode | Where booking data lives | What it needs |
+| --- | --- | --- |
+| Practice | Room on one device | The APK alone |
+| Local API | PostgreSQL shared by the debug apps | [Local server and demo profiles](server/README.md) |
+| Connected | A dedicated PostgreSQL database behind an HTTPS API | [Firebase Authentication and server setup](docs/OPERATIONS.md) |
 
 ## Architecture
 
-One activity hosts the Compose UI. Screens send actions to `ExploreViewModel` and collect immutable state through `StateFlow`. The view model restores small values such as query text, arrival hour and stay IDs through `SavedStateHandle`. Prices and arrival rules live in the model, separate from UI formatting.
+The guest and host screens share a [booking interface](app/src/main/kotlin/dev/namsyntax/twomornings/booking/BookingGateway.kt). In Practice, a [local ledger](app/src/main/kotlin/dev/namsyntax/twomornings/booking/PracticeBook.kt) tracks both sides. With the API, Ktor checks each request against PostgreSQL. Android and Ktor use the same [Kotlin pricing rules](shared/src/main/kotlin/dev/namsyntax/twomornings/booking/Pricing.kt).
 
-![Two Mornings Android architecture](docs/architecture.svg)
+![Guest and host screens, Android view models, Room, Firebase Authentication, Ktor and PostgreSQL](docs/architecture.svg)
 
-[Editable Excalidraw source](docs/architecture.excalidraw) · [Product roadmap](docs/ROADMAP.md) · [Field study guide](docs/RESEARCH.md)
+<p align="center">
+  <a href="docs/architecture.excalidraw">Editable Excalidraw diagram</a> &nbsp; · &nbsp;
+  <a href="server/src/main/resources/schema.sql">Database schema</a> &nbsp; · &nbsp;
+  <a href="server/README.md#http-contract">HTTP contract</a>
+</p>
 
-| Component | Implementation |
+- **The host changes the rate or bag drop time.** Review a fresh quote before sending your request. If the response gets lost, retrying with the same key returns the existing trip.
+- **Two guests want the last room.** The [approval transaction](server/src/main/kotlin/dev/namsyntax/twomornings/server/Trips.kt) locks nights in date order. Only one approval can reserve both nights. See the [competing requests test](server/src/test/kotlin/dev/namsyntax/twomornings/server/BookingIntegrationTest.kt).
+- **You lose your connection.** The [Room cache](app/src/main/kotlin/dev/namsyntax/twomornings/booking/TripCache.kt) keeps the last synced receipt and its timestamp. You can still read it offline. Reconnect before canceling.
+
+## Verification
+
+Run these from the repository root. Connect a device for `connectedDebugAndroidTest`. The server suite starts its own PostgreSQL instance and needs a non-root user. It runs without an Android SDK or Firebase credentials.
+
+```sh
+./gradlew testDebugUnitTest
+./gradlew --max-workers=1 lintDebug
+./gradlew connectedDebugAndroidTest
+./gradlew -p server test installDist
+```
+
+| Check | Evidence |
 | --- | --- |
-| Interface | Jetpack Compose, Material 3, Coil, light and dark themes |
-| State | AndroidX ViewModel, Kotlin coroutines, lifecycle-aware collection |
-| Data | [StayRepository](app/src/main/kotlin/dev/namsyntax/twomornings/data/StayRepository.kt) with an in-memory [demo catalog](app/src/main/kotlin/dev/namsyntax/twomornings/data/DemoStayRepository.kt) |
-| Toolchain | Kotlin 2.5.0, Android Gradle Plugin 9.5.3, Gradle 9.9.4, JDK 17 |
-| Android | Minimum API 26, target API 37, compile SDK 37.2 |
+| Android unit tests | [Search state, pricing and the practice ledger](app/src/test/kotlin/dev/namsyntax/twomornings) |
+| Compose on Android 16 | [Filtering, comparison, sign-in, receipts, host calendar and reviews](app/src/androidTest/kotlin/dev/namsyntax/twomornings) |
+| API and database | [Ownership, expiry, retries, concurrent approvals and cancellation](server/src/test/kotlin/dev/namsyntax/twomornings/server) |
+| Two emulators | [Confirm, disconnect, reopen a receipt and restore inventory](docs/TWO_DEVICES.md) |
+| Performance | [Cold launch and scrolling measurements](docs/PERFORMANCE.md) |
+
+[GitHub Actions](https://github.com/NamSyntax/two-mornings/actions/workflows/android.yml) runs Android and server checks in separate jobs. The [workflow](.github/workflows/android.yml) retains test reports and the debug APK for seven days. The [field study guide](docs/RESEARCH.md) covers questions that require feedback from travelers and hosts.
 
 Find library versions in the [version catalog](gradle/libs.versions.toml). The app bundles [Lora](docs/licenses/lora-OFL.txt) and [Be Vietnam Pro](docs/licenses/bevietnampro-OFL.txt) under the SIL Open Font License. All [demo photographs](docs/PHOTOGRAPHY.md) are AI-generated illustrations of fictional properties.
 
 ## Project history
 
-I originally built **UTH Booking** in 2024 as an individual project for the **Graduation Internship** course in my final year at university. Two Mornings continues that work with a new product identity, an offline guest experience and a Kotlin codebase.
+I built **UTH Booking** in 2024 as my individual project for the **Graduation Internship** course in my final year at university. For **Two Mornings**, I later rewrote the app in Kotlin with Jetpack Compose and added a shared booking service for guests and hosts.
 
 The [legacy project](legacy/) retains the original Java, XML and Firebase implementation for reference. It is excluded from the active Gradle build. Do not use real accounts with the historical app.
 
@@ -95,6 +146,7 @@ The [legacy project](legacy/) retains the original Java, XML and Firebase implem
 | [`uth-booking-2024`](https://github.com/NamSyntax/two-mornings/tree/uth-booking-2024) | Original June 2024 coursework |
 | [`uth-booking-v1`](https://github.com/NamSyntax/two-mornings/tree/uth-booking-v1) | UTH Booking after the README and IDE cleanup |
 | [`v0.1.0`](https://github.com/NamSyntax/two-mornings/tree/v0.1.0) | Two Mornings, the first offline Android demo |
+| [`v1.0.0`](https://github.com/NamSyntax/two-mornings/releases/tag/v1.0.0) | Two Mornings with guest and host bookings |
 
 To inspect the original in a separate directory, run the following commands.
 
@@ -103,6 +155,4 @@ git fetch origin --tags
 git worktree add --detach ../uth-booking-2024 uth-booking-2024
 ```
 
-## Author
-
-**NamSyntax** · [namsyntax@gmail.com](mailto:namsyntax@gmail.com)
+**Author** [NamSyntax](https://github.com/NamSyntax) · [namsyntax@gmail.com](mailto:namsyntax@gmail.com) · **Student ID** `20H1120232`
