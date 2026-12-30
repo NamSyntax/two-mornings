@@ -1,5 +1,9 @@
 package dev.namsyntax.twomornings
 
+import dev.namsyntax.twomornings.booking.offer
+import dev.namsyntax.twomornings.booking.properties
+import dev.namsyntax.twomornings.booking.sampleCalendar
+import dev.namsyntax.twomornings.booking.weekend
 import dev.namsyntax.twomornings.data.DemoStayRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,13 +17,17 @@ class DemoStayRepositoryTest {
 
     @Test
     fun totalsIncludeBothNightsAndOneCleaningFee() {
-        assertEquals(780_000L, pine.firstNight)
-        assertEquals(820_000L, pine.secondNight)
-        assertEquals(80_000L, pine.serviceFee)
-        assertEquals(1_680_000L, pine.totalPrice)
-        assertEquals(0L, market.serviceFee)
-        assertEquals(1_480_000L, market.totalPrice)
-        assertEquals(1_960_000L, stays.single { it.id == "garden" }.totalPrice)
+        assertEquals(properties.map { it.id }, stays.map { it.id })
+        val calendar = sampleCalendar()
+        val plan = weekend()
+        val offers = stays.associate { it.id to requireNotNull(plan.offer(it.id, calendar)) }
+        val pineOffer = offers.getValue("pine")
+        assertEquals(listOf(780_000L, 820_000L), pineOffer.nights.map { it.rate })
+        assertEquals(80_000L, pineOffer.fee)
+        assertEquals(1_680_000L, pineOffer.total)
+        assertEquals(0L, offers.getValue("market").fee)
+        assertEquals(1_480_000L, offers.getValue("market").total)
+        assertEquals(1_960_000L, offers.getValue("garden").total)
     }
 
     @Test

@@ -65,7 +65,8 @@ internal fun CheckoutScreen(
 ) {
     val quote = state.quote
     val expired = quote != null && deadlinePassed(quote.expiresAt)
-    var accepted by rememberSaveable(quote?.id) { mutableStateOf(false) }
+    var acceptedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val accepted = quote != null && quote.id == acceptedId
     JourneyList(stringResource(R.string.journey_checkout), state.busy, onRefresh, onBack) {
         if (state.error != null || state.offline) syncStatus(state)
         if (quote == null) {
@@ -98,7 +99,7 @@ internal fun CheckoutScreen(
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("request-consent").toggleable(
                             value = accepted, role = Role.Checkbox, enabled = state.canAct,
-                            onValueChange = { accepted = it },
+                            onValueChange = { checked -> acceptedId = quote.id.takeIf { checked } },
                         ),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,

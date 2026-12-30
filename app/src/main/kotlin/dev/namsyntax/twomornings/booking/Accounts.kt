@@ -2,11 +2,14 @@ package dev.namsyntax.twomornings.booking
 
 import android.content.Context
 import androidx.core.content.edit
+import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
 import dev.namsyntax.twomornings.BuildConfig
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 enum class Mode { PRACTICE, LAB, CLOUD }
 
@@ -86,5 +89,15 @@ internal class Accounts(private val context: Context, private val cache: TripCac
     suspend fun recover(email: String) {
         check(mode == Mode.CLOUD)
         auth.sendPasswordResetEmail(email.trim()).await()
+    }
+}
+
+private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { continuation ->
+    addOnCompleteListener { task ->
+        when {
+            task.isCanceled -> continuation.cancel()
+            task.isSuccessful -> continuation.resume(task.result)
+            else -> continuation.resumeWithException(requireNotNull(task.exception))
+        }
     }
 }

@@ -21,6 +21,7 @@ import dev.namsyntax.twomornings.R
 import dev.namsyntax.twomornings.booking.*
 import dev.namsyntax.twomornings.explore.ExploreViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private enum class Destination(val title: String, val icon: Int) {
@@ -97,9 +98,16 @@ internal fun TwoMorningsApp(model: ExploreViewModel = viewModel(), desk: Journey
     }
     val request = state.selectedStay?.let { QuoteInput(it.id, state.plan, state.arrivalHour) }
     val refreshQuote = { if (request != null) desk.quote(request) }
-    LaunchedEffect(overlay, request, session.account?.id) {
-        if (overlay == Overlay.CHECKOUT && !session.busy) {
-            if (session.account == null) overlay = Overlay.SIGN_IN else refreshQuote()
+    LaunchedEffect(overlay, request) {
+        if (overlay == Overlay.CHECKOUT) {
+            val ready = desk.state.first { !it.busy }
+            val current = ready.quote
+            when {
+                request == null -> overlay = null
+                ready.account == null -> overlay = Overlay.SIGN_IN
+                current == null || current.offer.stayId != request.stayId ||
+                    current.offer.plan != request.plan || current.arrivalHour != request.arrivalHour -> refreshQuote()
+            }
         }
     }
     val root = overlay == null && state.selectedStay == null && !state.savedTab
@@ -117,7 +125,7 @@ internal fun TwoMorningsApp(model: ExploreViewModel = viewModel(), desk: Journey
                             onClick = {
                                 focus.clearFocus()
                                 tab = page
-                                if (page != Destination.ACCOUNT && !session.sandbox) desk.poll()
+                                if (page != Destination.ACCOUNT && session.mode != Mode.PRACTICE) desk.poll()
                             },
                             icon = { Icon(painterResource(page.icon), null) },
                             label = { Text(page.title) },

@@ -96,7 +96,8 @@ internal fun StayDetail(
                 if (firstNight != null) {
                     Spacer(Modifier.height(18.dp))
                     ArrivalSelector(
-                        stay.arrival.copy(
+                        ArrivalPlan(
+                            access = stay.access,
                             luggageFrom = firstNight.luggageFrom,
                             checkInFrom = firstNight.checkInFrom,
                         ),
@@ -111,7 +112,7 @@ internal fun StayDetail(
                 Spacer(Modifier.height(20.dp))
                 Text(stringResource(R.string.to_door), style = type.titleMedium)
                 Spacer(Modifier.height(4.dp))
-                Text(stay.arrival.access, style = type.bodyMedium, color = colors.onSurfaceVariant)
+                Text(stay.access, style = type.bodyMedium, color = colors.onSurfaceVariant)
                 if (offer != null) {
                     HorizontalDivider(Modifier.padding(vertical = 18.dp), color = colors.outlineVariant)
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

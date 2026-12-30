@@ -38,7 +38,7 @@ internal class JourneyViewModel(application: Application) : AndroidViewModel(app
 
     private fun initial() = JourneyState(
         mode = accounts.mode,
-        sandbox = accounts.mode == Mode.PRACTICE,
+        sandbox = accounts.mode != Mode.CLOUD,
         calendar = if (accounts.mode == Mode.PRACTICE) sampleCalendar() else emptyList(),
         busy = true,
     )
@@ -99,23 +99,49 @@ internal class JourneyViewModel(application: Application) : AndroidViewModel(app
         load {
             // Retrying a lost response must reuse the original key.
             val trip = accounts.gateway().request(RequestInput(current.id, current.id))
-            mutable.update { it.copy(quote = null, trips = listOf(trip) + it.trips.filterNot { old -> old.id == trip.id }) }
+            rememberTrip(trip, clearQuote = true)
             JourneyEvent.Sent(trip.id)
         }
     }
 
     fun act(id: String, action: String) = load {
-        accounts.gateway().action(id, action)
+        rememberTrip(accounts.gateway().action(id, action))
         JourneyEvent.Message("Reservation updated.")
     }
 
     fun review(id: String, input: ReviewInput) = load {
-        accounts.gateway().review(id, input)
+        rememberTrip(accounts.gateway().review(id, input))
         JourneyEvent.Message("Thank you for sharing your experience.")
     }
 
+    // A successful write can be followed by a failed refresh. Keep the server's reply.
+    private fun rememberTrip(trip: Trip, clearQuote: Boolean = false) {
+        mutable.update { state ->
+            val own = state.account?.id == trip.guestId
+            state.copy(
+                quote = if (clearQuote) null else state.quote,
+                trips = if (own) listOf(trip) + state.trips.filterNot { it.id == trip.id } else state.trips,
+                inbox = state.inbox.map { if (it.id == trip.id) trip else it },
+            )
+        }
+        persistReply()
+    }
+
+    private fun persistReply() {
+        if (accounts.mode == Mode.PRACTICE) return
+        val state = mutable.value
+        val lastSync = state.syncedAt ?: return
+        cache.entries().save(accounts.scope, Snapshot(state.account, state.calendar, state.trips, state.inbox, lastSync))
+    }
+
     fun edit(input: NightEdit) = load {
-        accounts.gateway().edit(input)
+        val updated = accounts.gateway().edit(input)
+        mutable.update { state ->
+            state.copy(calendar = state.calendar.map {
+                if (it.date == updated.date && it.stayId == updated.stayId) updated else it
+            })
+        }
+        persistReply()
         JourneyEvent.Message("Calendar updated for ${input.date}.")
     }
 

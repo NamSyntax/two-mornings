@@ -11,7 +11,7 @@
     <string name="journey_before_request">Before you request</string>
     <string name="journey_how_pending">The host has up to 24 hours to reply. A request keeps this price until the deadline. Only approval reserves your room.</string>
     <string name="journey_terms">Pay at the property. You can cancel a confirmed stay before %1$s.</string>
-    <string name="journey_practice">Practice mode. No real reservation or payment will be made.</string>
+    <string name="journey_practice">Demo stay. No real reservation or payment will be made.</string>
     <string name="journey_expired_price">This price has expired. Check the new total and terms before sending your request.</string>
     <string name="journey_new_price">Get updated price</string>
     <string name="journey_price_until">Price valid until %1$s</string>
@@ -72,7 +72,7 @@
     <string name="journey_host">Host</string>
     <string name="journey_host_needed">Manage your stays</string>
     <string name="journey_host_login">Sign in with a host account to respond to guests and manage rates.</string>
-    <string name="journey_host_demo">Switch to a practice host account to respond to requests or change your calendar.</string>
+    <string name="journey_host_demo">Switch to a host profile to respond to requests or change your calendar.</string>
     <string name="journey_calendar">Calendar</string>
     <string name="journey_inbox">Inbox</string>
     <string name="journey_calendar_tip">Choose a night to edit its rate, availability and arrival times. Prices are per room.</string>

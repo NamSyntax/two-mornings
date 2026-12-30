@@ -150,7 +150,7 @@ private fun ComparisonTable(state: ExploreUiState, pair: List<Stay>, open: (Stri
             it.stay.type.label + " · " + it.stay.setting
         }
         ComparisonRow(stringResource(R.string.guest_privacy), columns) { property(it.stay.id).bathroom }
-        ComparisonRow(stringResource(R.string.to_door), columns) { it.stay.arrival.access }
+        ComparisonRow(stringResource(R.string.to_door), columns) { it.stay.access }
         ComparisonRow(stringResource(R.string.guest_updated), columns) {
             it.offer?.nights?.first()?.let { night -> guestDate(night.updated) } ?: "—"
         }

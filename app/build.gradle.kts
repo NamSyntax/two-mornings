@@ -40,9 +40,8 @@ dependencies {
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
     implementation(libs.cloud.auth)
-    implementation(libs.coroutines.tasks)
     implementation(libs.json)
-    constraints { implementation("androidx.compose.material:material-ripple:1.13.1") }
+    constraints { implementation(libs.compose.ripple) }
     implementation(libs.activity.compose)
     implementation(libs.coil.compose)
     implementation(libs.core.splashscreen)
