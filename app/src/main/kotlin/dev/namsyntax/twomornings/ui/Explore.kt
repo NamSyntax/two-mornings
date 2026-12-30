@@ -44,9 +44,17 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.namsyntax.twomornings.R
+import dev.namsyntax.twomornings.booking.Offer
+import dev.namsyntax.twomornings.booking.Preference
+import dev.namsyntax.twomornings.booking.SearchPlan
+import dev.namsyntax.twomornings.booking.cutoff
+import dev.namsyntax.twomornings.booking.offer
+import dev.namsyntax.twomornings.booking.valid
+import dev.namsyntax.twomornings.booking.weekend
 import dev.namsyntax.twomornings.designsystem.Wordmark
 import dev.namsyntax.twomornings.explore.ExploreUiState
 import dev.namsyntax.twomornings.model.StayType
+import java.time.LocalDate
 
 @Composable
 internal fun Explore(
@@ -57,6 +65,9 @@ internal fun Explore(
     onOpen: (String) -> Unit,
     onSave: (String) -> Unit,
     onSavedTab: (Boolean) -> Unit,
+    onPlan: (SearchPlan) -> Unit,
+    onRefresh: () -> Unit,
+    onHour: (Int) -> Unit,
 ) {
     val focus = LocalFocusManager.current
     val search = rememberTextFieldState(initialText = state.query)
@@ -69,31 +80,29 @@ internal fun Explore(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 30.dp),
         horizontalArrangement = Arrangement.spacedBy(24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("stay-grid"),
     ) {
         item(key = "toolbar", span = { GridItemSpan(maxLineSpan) }) {
             if (state.savedTab) {
-                Column {
-                    RoundButton(
-                        R.drawable.ic_back, stringResource(R.string.back), { onSavedTab(false) },
-                        background = MaterialTheme.colorScheme.primaryContainer,
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        stringResource(R.string.saved_heading),
-                        style = MaterialTheme.typography.displaySmall,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    if (state.stays.isNotEmpty()) {
-                        Text(
-                            stringResource(R.string.saved_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        RoundButton(
+                            R.drawable.ic_back, stringResource(R.string.back), { onSavedTab(false) },
+                            background = MaterialTheme.colorScheme.primaryContainer,
                         )
+                        Text(
+                            stringResource(R.string.saved_heading),
+                            style = MaterialTheme.typography.headlineLarge,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                    }
+                    if (state.stays.isNotEmpty()) {
+                        TripSummary(state.plan, state.arrivalHour, onPlan, onHour)
+                        SavedComparison(state, onOpen)
                     }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Wordmark(Modifier.weight(1f))
                         Box {
@@ -103,7 +112,7 @@ internal fun Explore(
                             )
                             if (state.savedIds.isNotEmpty()) {
                                 Box(
-                                    Modifier.align(Alignment.TopEnd).size(19.dp)
+                                    Modifier.align(Alignment.TopEnd).defaultMinSize(minWidth = 19.dp, minHeight = 19.dp)
                                         .background(MaterialTheme.colorScheme.secondary, CircleShape),
                                     contentAlignment = Alignment.Center,
                                 ) {
@@ -126,13 +135,15 @@ internal fun Explore(
                                 Box(Modifier.weight(1f)) { Welcome() }
                                 Column(Modifier.weight(1.15f), Arrangement.spacedBy(8.dp)) {
                                     StaySearch(search)
+                                    TripSummary(state.plan, state.arrivalHour, onPlan, onHour, exploring = true)
                                     Categories(state.category, changeType)
                                 }
                             }
                         } else {
-                            Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Welcome()
                                 StaySearch(search)
+                                TripSummary(state.plan, state.arrivalHour, onPlan, onHour, exploring = true)
                                 Categories(state.category, changeType)
                             }
                         }
@@ -140,13 +151,31 @@ internal fun Explore(
                 }
             }
         }
-        if (state.stays.isEmpty()) {
+        if (state.loading || state.offline) {
+            item(key = "connection", span = { GridItemSpan(maxLineSpan) }) {
+                if (state.loading) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.guest_cached),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        TextButton(onClick = onRefresh) { Text(stringResource(R.string.guest_retry)) }
+                    }
+                }
+            }
+        }
+        if (state.stays.isEmpty() && !state.loading) {
             item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
-                EmptyList(state.savedTab) {
+                EmptyList(state, onPlan) {
                     focus.clearFocus()
                     if (state.savedTab) onSavedTab(false) else {
                         search.clearText()
                         onCategory(null)
+                        onHour(6)
+                        onPlan(weekend())
                     }
                 }
             }
@@ -154,6 +183,8 @@ internal fun Explore(
         items(state.stays, key = { it.id }) { stay ->
             StayCard(
                 stay, stay.id in state.savedIds,
+                state.requestableOffer(stay.id),
+                state.arrivalHour,
                 onClick = { onOpen(stay.id) },
                 onSave = { onSave(stay.id) },
                 modifier = Modifier.animateItem(),
@@ -272,7 +303,8 @@ private fun Categories(selected: StayType?, onChoose: (StayType?) -> Unit) {
 }
 
 @Composable
-private fun EmptyList(saved: Boolean, onAction: () -> Unit) {
+private fun EmptyList(state: ExploreUiState, onPlan: (SearchPlan) -> Unit, onAction: () -> Unit) {
+    val saved = state.savedTab
     Column(
         Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -292,8 +324,47 @@ private fun EmptyList(saved: Boolean, onAction: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
+        if (!saved && state.query.isBlank() && state.category == null && state.plan.preference == Preference.ANY) {
+            val cheapest = state.catalog.mapNotNull { state.requestableOffer(it.id) }.minOfOrNull { it.total }
+            if (cheapest != null && state.plan.budget in 1L until cheapest) {
+                OutlinedButton(onClick = { onPlan(state.plan.copy(budget = cheapest)) }) {
+                    Text(stringResource(R.string.guest_raise_budget, price(cheapest)))
+                }
+            } else if (cheapest == null && !state.offline) {
+                val alternative = androidx.compose.runtime.remember(state.plan, state.calendar, state.catalog) {
+                    state.nextAvailableDates()
+                }
+                if (alternative != null) {
+                    OutlinedButton(onClick = { onPlan(alternative) }) {
+                        Text(stringResource(R.string.guest_try_dates, guestDates(alternative.checkIn, alternative.checkOut)))
+                    }
+                }
+            }
+        }
         Button(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(stringResource(if (saved) R.string.browse else R.string.reset))
         }
     }
 }
+
+// Shift both dates together so that price and capacity still cover the same trip.
+private fun ExploreUiState.nextAvailableDates(): SearchPlan? {
+    val start = LocalDate.parse(plan.checkIn)
+    val end = LocalDate.parse(plan.checkOut)
+    for (days in 1L..14L) {
+        val candidate = plan.copy(checkIn = start.plusDays(days).toString(), checkOut = end.plusDays(days).toString())
+        if (!candidate.valid()) break
+        if (catalog.any { stay ->
+                val offer = candidate.offer(stay.id, calendar)
+                offer != null && (candidate.budget == 0L || offer.total <= candidate.budget)
+            }
+        ) return candidate
+    }
+    return null
+}
+
+// Saved places remain visible even when check-in has passed.
+internal fun ExploreUiState.requestableOffer(stayId: String): Offer? =
+    plan.offer(stayId, calendar)?.takeIf { offer ->
+        cutoff(plan.checkIn, offer.nights.first().checkInFrom) > System.currentTimeMillis()
+    }

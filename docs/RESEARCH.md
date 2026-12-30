@@ -19,13 +19,17 @@ Start with the traveler’s last trip before showing the app.
 3. Did the timing change the room you chose, your route or what you paid?
 4. What, if anything, surprised you on the bill or on the way to the property?
 
-## Test the offline demo
+## Guest task in Practice mode
+
+Start with a fresh practice session, the default Friday to Sunday stay and two guests. Use only the fictional profiles.
 
 Read the following prompt without naming the controls.
 
 > You and a friend arrive in Da Lat at 6 AM with suitcases. You have VND 2 million for two nights. You would like to explore the city before lunch. Compare Pine Veranda and Market House, save your preferred stay and tell me how much you expect to pay.
 
-Ask what would change if they arrived at 5 AM. Ask them to find their saved place and explain what they can do when they arrive. If they try to book, explain that this prototype ends at the price breakdown.
+Ask what would change if they arrived at 5 AM. Ask them to find their saved place and explain what they can do when they arrive. Then give them a second task without explaining the host decision.
+
+> Request your preferred stay as Traveler. Stop when you think you have a room or need to wait for someone else. How would you find this trip again? What can you do if you change your mind?
 
 | Observe | Reference answer for the facilitator |
 | --- | --- |
@@ -33,6 +37,8 @@ Ask what would change if they arrived at 5 AM. Ask them to find their saved plac
 | Bag drop at 6 AM | Pine Veranda accepts bags immediately. Market House opens storage at 8 AM. |
 | Room access | Pine Veranda starts check-in at 2 PM. Market House starts at 1 PM. |
 | Earlier arrival | At 5 AM the wait for luggage storage is one hour or three hours, respectively. |
+| Request | Pending preserves the price until the deadline. Only approval reserves a room. |
+| Change of plans | Withdraw a pending request. A confirmed stay can be cancelled before check-in day. |
 | Decision | Either choice is valid. Ask which trade-off drove it. |
 
 ## Host interview
@@ -42,8 +48,12 @@ Ask what would change if they arrived at 5 AM. Ask them to find their saved plac
 3. Which times and prices can you guarantee in advance? What depends on staffing or occupancy?
 4. How do you communicate changes on weekends and holidays?
 
+## Host task in Practice mode
+
+Hand the host the same device with the appropriate host profile selected. Ask them to locate the request, explain when a decision is due, and approve or reject it. Choose a separate date for a rate change. Ask the host to close that night and explain what a guest would see. Record any cases where a host believes a new rate would change the pending request.
+
 ## Decision record
 
-For each guest, record the first unprompted choice, total quoted, understanding of check-in, whether they found saved stays unaided and any moment they needed help. For each host, separate guaranteed policies from requests that need confirmation.
+For each guest, record the first unprompted choice, total quoted, understanding of check-in, whether they found saved stays unaided, how they interpreted pending status and any moment they needed help. For each host, separate guaranteed policies from requests that need confirmation.
 
-Keep the arrival selector prominent if it changes a decision or travel plan for at least three guests and the hosts can maintain accurate policies. Otherwise, explore a smaller note beside check-in time. Rework the price or timing labels if fewer than four guests can explain both correctly. These are design thresholds for a small pilot, not population estimates.
+Keep the arrival selector prominent if it changes a decision or travel plan for at least three guests and the hosts can maintain accurate policies. Otherwise, explore a smaller note beside check-in time. Rework the price or timing labels if fewer than four guests can explain both correctly. Check that four of five participants can request a stay unaided and recognize that approval is still required. These thresholds guide a small pilot. They cannot estimate outcomes across all travelers.

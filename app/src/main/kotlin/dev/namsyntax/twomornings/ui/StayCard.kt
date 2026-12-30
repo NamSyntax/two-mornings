@@ -12,18 +12,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.namsyntax.twomornings.R
+import dev.namsyntax.twomornings.booking.Offer
 import dev.namsyntax.twomornings.model.Stay
 
 @Composable
 internal fun StayCard(
     stay: Stay,
     saved: Boolean,
+    offer: Offer?,
+    arrivalHour: Int,
     onClick: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
@@ -59,38 +61,55 @@ internal fun StayCard(
                 color = colors.secondary, style = type.labelSmall,
             )
             Spacer(Modifier.height(3.dp))
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                if (maxWidth.value / LocalDensity.current.fontScale < 325) {
-                    Column {
-                        Text(stay.name, style = type.headlineMedium)
-                        Text(price(stay.totalPrice) + " · " + stringResource(R.string.guests_nights), style = type.labelMedium)
-                    }
-                } else {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stay.name, style = type.headlineMedium, modifier = Modifier.weight(1f))
-                        Text(price(stay.totalPrice), style = type.titleMedium)
-                    }
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stay.name, style = type.headlineMedium, modifier = Modifier.padding(end = 10.dp))
+                if (offer != null) {
+                    Text(price(offer.total), style = type.titleMedium)
                 }
             }
             Spacer(Modifier.height(6.dp))
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(painterResource(R.drawable.ic_sun), null, Modifier.size(18.dp), colors.secondary)
+            if (offer == null) {
+                Text(stringResource(R.string.guest_unavailable), style = type.bodySmall, color = colors.secondary)
+            } else {
+                val day = offer.nights.first()
+                val wait = (day.luggageFrom - arrivalHour).coerceAtLeast(0)
+                val bagLabel = when {
+                    arrivalHour >= day.checkInFrom -> stringResource(R.string.guest_check_in, time(day.checkInFrom))
+                    wait == 0 -> stringResource(R.string.storage_from, time(day.luggageFrom))
+                    else -> stringResource(R.string.guest_bags, time(day.luggageFrom), wait)
+                }
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        Modifier.padding(end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_sun), null, Modifier.size(18.dp), colors.secondary)
+                        Text(bagLabel, style = type.bodySmall, color = colors.onSurfaceVariant)
+                    }
                     Text(
-                        stringResource(R.string.storage_from, time(stay.arrival.luggageFrom)),
-                        style = type.bodySmall, color = colors.onSurfaceVariant,
+                        guestCount(offer.plan.guests) + " · " + stayLength(offer.plan),
+                        style = type.bodySmall,
+                        color = colors.onSurfaceVariant,
                     )
                 }
-                BoxWithConstraints {
-                    if (maxWidth.value / LocalDensity.current.fontScale >= 325) {
-                        Text(stringResource(R.string.guests_nights), style = type.bodySmall, color = colors.onSurfaceVariant)
-                    }
+                if (offer.overBudget()) {
+                    Text(
+                        stringResource(R.string.guest_above_budget, price(offer.total - offer.plan.budget)),
+                        style = type.bodySmall, color = colors.secondary,
+                    )
                 }
             }
         }
     }
 }
+
+internal fun Offer.overBudget() = plan.budget > 0 && total > plan.budget

@@ -1,12 +1,14 @@
 package dev.namsyntax.twomornings.model
 
+import dev.namsyntax.twomornings.booking.property
+
 enum class StayType(val label: String) {
     HOMESTAY("Homestay"),
     HOTEL("Hotel"),
     ENTIRE_HOME("Entire home"),
 }
 
-/** A two-night offer for two guests. All prices are in VND and include tax. */
+/** Catalog copy is independent of the offer for a particular trip. */
 data class Stay(
     val id: String,
     val name: String,
@@ -14,10 +16,8 @@ data class Stay(
     val area: String,
     val setting: String,
     val description: String,
-    val arrival: ArrivalPlan,
-    val firstNight: Long,
-    val secondNight: Long,
-    val serviceFee: Long,
+    val access: String,
 ) {
-    val totalPrice: Long get() = firstNight + secondNight + serviceFee
+    val arrival: ArrivalPlan
+        get() = property(id).let { ArrivalPlan(it.luggage, it.checkIn, access) }
 }

@@ -2,7 +2,6 @@
     <string name="app_name">Two Mornings</string>
     <string name="slogan">Wake up\nsomewhere new.</string>
     <string name="saved_heading">Saved stays</string>
-    <string name="saved_hint">Your shortlist for a weekend in Da Lat.</string>
     <string name="search_hint">Search stays or neighborhoods</string>
     <string name="clear_search">Clear search</string>
     <string name="all">All</string>
@@ -10,12 +9,11 @@
     <string name="unsave_stay">Remove %1$s from saved</string>
     <string name="back">Go back</string>
     <string name="no_saved">No saved stays yet</string>
-    <string name="empty_saved_tip">Tap the heart on a stay to keep it here for this visit.</string>
+    <string name="empty_saved_tip">Tap the heart on a stay to keep it on this device.</string>
     <string name="no_results">No stays found</string>
-    <string name="no_results_tip">Try a different name or area, or show all of Da Lat.</string>
+    <string name="no_results_tip">Try other dates, adjust the group or change your budget.</string>
     <string name="browse">Explore stays</string>
     <string name="reset">Clear filters</string>
-    <string name="guests_nights">2 guests · 2 nights</string>
     <string name="storage_from">Free bag drop from %1$s</string>
     <string name="first_morning">Your first morning</string>
     <string name="arrival_question">When will you arrive?</string>
@@ -30,12 +28,9 @@
     <string name="bag_and_room">Bag drop at %1$s · Check-in at %2$s</string>
     <string name="to_door">Getting to the door</string>
     <string name="price_details">Price details</string>
-    <string name="first_night">First night</string>
-    <string name="second_night">Second night</string>
     <string name="cleaning">Cleaning fee</string>
     <string name="total">Total including tax</string>
     <string name="included">Included</string>
-    <string name="demo_rate">Sample prices for two guests in Vietnamese dong. Live bookings are not available in this demo.</string>
     <string name="done">Done</string>
     <string name="demo_footer">Da Lat, Vietnam · Sample stays</string>
     <string name="pine_photo">A wooden balcony overlooking misty pine hills at sunrise</string>
